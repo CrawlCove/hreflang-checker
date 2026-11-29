@@ -34,7 +34,7 @@
     "type": "git",
     "url": "https://github.com/CrawlCove/hreflang-checker.git"
   },
-  "homepage": "https://crawlcove.com/tools/hreflang-checker?utm_source=github&utm_medium=hreflang-checker",
+  "homepage": "https://crawlcove.com/tools/hreflang-checker?utm_source=github&utm_medium=referral&utm_campaign=hreflang-checker",
   "dependencies": {
     "commander": "^15.0.0",
     "fast-xml-parser": "^5.11.1"
