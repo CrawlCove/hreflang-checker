@@ -18,7 +18,11 @@ const codes = (r: { findings: Array<{ code: string }> }) => r.findings.map((x) =
 
 describe('validateCode (pure)', () => {
   it('accepts real codes in any case, x-default, scripts and numeric regions', () => {
-    for (const c of ['en', 'EN-GB', 'fr-ca', 'zh-Hant-TW', 'es-419', 'x-default', 'X-Default', 'ast']) expect(validateCode(c).valid, c).toBe(true)
+    for (const c of ['en', 'EN-GB', 'fr-ca', 'zh-Hant-TW', 'x-default', 'X-Default']) expect(validateCode(c).valid, c).toBe(true)
+    for (const [c, says] of [['es-419', 'es-mx'], ['eng-us', 'Use "en"'], ['ger', 'Use "de"'], ['ast', 'three-letter'], ['en-xx', 'not an ISO 3166-1']]) {
+      expect(validateCode(c).valid, c).toBe(false)
+      expect(validateCode(c).note, c).toContain(says)
+    }
   })
   it('names the specific mistake', () => {
     expect(validateCode('en_US')).toMatchObject({ valid: false, note: expect.stringContaining('underscore') })

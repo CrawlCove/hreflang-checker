@@ -93,8 +93,9 @@ export declare const DEFAULT_OPTIONS: Options;
 export declare const ISO_639_1: ReadonlySet<string>;
 /**
  * Validate one hreflang value: `x-default`, or language[-script][-region]
- * where a 2-letter language must be a real ISO 639-1 code (3-letter subtags
- * pass on shape alone, so rare-but-real tags are never false-flagged). The
+ * where a 2-letter language must be a real ISO 639-1 code and a region a real ISO 3166-1 one.
+ * Google: "other codes that aren't listed in those standards, such as es-419, aren't supported"
+ * (developers.google.com/search/docs/specialty/international/localized-versions). The
  * note names the specific mistake when it is one people actually make.
  */
 export declare function validateCode(code: string): {

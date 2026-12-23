@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-23)
+
+- `invalid-code` now covers codes Google says it does not support: numeric
+  regions such as `es-419`, and three-letter languages such as `eng` or `fil`.
+  The message names the two-letter code to use when there is one. A CI run that
+  passed with one of these codes will now fail.
+- Two-letter regions are checked against ISO 3166-1, so `en-xx` is reported.
+
 ## 1.0.0 — 2026-09-29
 
 Initial release.

@@ -89,7 +89,7 @@ Exit codes: `0` clean (or only warnings with the default `--fail-on error`), `1`
 |---|---|---|---|
 | `fetch-error` | error | The page or sitemap could not be read (DNS, TLS, timeout, 4xx/5xx). | Make the URL reachable; the same failure hides the tags from Google. |
 | `no-hreflang` | warning (page) / error (sitemap) | No annotations found in the head, the Link header, or any `<url>` entry. | If the page is localised, add the tags; if not, nothing to do. |
-| `invalid-code` | error | A code Google cannot parse is ignored: `en_US` (underscore), `en-uk` (no such region; the UK is `gb`), `english`, `zz`. | Use ISO 639-1 language + optional ISO 3166-1 region, hyphenated: `en-gb`, `fr-ca`, `zh-Hant-TW`. |
+| `invalid-code` | error | A code Google cannot parse is ignored: `en_US` (underscore), `en-uk` (no such region; the UK is `gb`), `english`, `zz`, and the codes Google says it does not support: `es-419`, `eng`. | Use ISO 639-1 language + optional ISO 3166-1 region, hyphenated: `en-gb`, `fr-ca`, `zh-Hant-TW`. |
 | `suspicious-code` | warning | Valid but probably not what was meant. `uk` is Ukrainian, not the United Kingdom. | Check the intent; British English is `en-gb`. |
 | `relative-href` | error | Google requires absolute URLs in hreflang, scheme included. | Write the full URL. |
 | `missing-self-reference` | error | Every page in a cluster must list itself; without it Google ignores the whole set on that page. | Add a tag whose href is the page's own URL. |
