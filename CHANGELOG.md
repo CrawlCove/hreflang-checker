@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 (2026-12-24)
+
+- No longer stops with `ERR_ASSERTION` when a page or an alternate redirects,
+  sends a large page along with the redirect, and the host then closes the
+  connection.
+
 ## 1.1.0 (2026-12-23)
 
 - `invalid-code` now covers codes Google says it does not support: numeric

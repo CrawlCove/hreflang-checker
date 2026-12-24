@@ -1,3 +1,4 @@
+import { closingHost, settle } from './closingHost.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   analyseCluster,
@@ -210,5 +211,18 @@ describe('over HTTP', () => {
     server = new FixtureServer({ '/s.xml': { body: '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://a.test/</loc></url></urlset>' } })
     const base = await server.listen()
     expect(codes(await checkSitemap(`${base}/s.xml`, opts))).toEqual(['no-hreflang'])
+  })
+})
+
+describe('a host that closes the connection after a large response', () => {
+  it('is read to the end when the page redirects', async () => {
+    const host = await closingHost()
+    try {
+      const report = await checkPage(host.base + '/r')
+      expect(report.fetchError).toBeUndefined()
+      await settle()
+    } finally {
+      host.stop()
+    }
   })
 })
