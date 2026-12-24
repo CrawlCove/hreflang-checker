@@ -395,6 +395,8 @@ async function fetchOne(url: string, opts: Options, followRedirects: boolean): P
       return { status: null, finalUrl: current, redirected: current !== url, body: '', linkHeader: null, xRobotsTag: null, contentType: null, error: e instanceof Error ? e.message : String(e) }
     }
     if (res.status >= 300 && res.status < 400 && res.headers.get('location')) {
+      // Never leave a body unread: undici throws outside any promise when the host then hangs up.
+      await res.body?.cancel().catch(() => {})
       const next = resolve(current, res.headers.get('location') as string)
       if (!followRedirects || next === null) {
         return { status: res.status, finalUrl: next ?? current, redirected: true, body: '', linkHeader: null, xRobotsTag: null, contentType: null }
