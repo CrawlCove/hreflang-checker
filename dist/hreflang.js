@@ -12,6 +12,7 @@
  * and the `hreflang` check in the Crawl Cove desktop crawler, so a finding
  * here means the same thing there.
  */
+import { withScheme } from './address.js';
 import { XMLParser } from 'fast-xml-parser';
 export const DEFAULT_OPTIONS = {
     timeoutMs: 10_000,
@@ -353,14 +354,10 @@ async function mapLimit(items, limit, fn) {
     await Promise.all(workers);
     return out;
 }
-function ensureScheme(input) {
-    const s = input.trim();
-    return /^https?:\/\//i.test(s) ? s : `https://${s}`;
-}
 /** Page mode: one URL's own tags, then each alternate fetched for its return tag. */
 export async function checkPage(input, options = {}) {
     const opts = { ...DEFAULT_OPTIONS, ...options };
-    const url = ensureScheme(input);
+    const url = withScheme(input);
     const base = {
         mode: 'page', url, finalUrl: url, status: null, tags: [], selfReferencing: false, hasXDefault: false,
         duplicates: [], reciprocity: [], totalAlternates: 0, checked: 0, truncated: false, canonical: null, noindex: false, findings: []
@@ -499,7 +496,7 @@ export function analyseSitemapEntries(entries) {
 /** Sitemap mode: every <url> entry's xhtml:link annotations, reciprocity by cross-reference (no per-page fetch). */
 export async function checkSitemap(input, options = {}) {
     const opts = { ...DEFAULT_OPTIONS, ...options };
-    const sitemapUrl = ensureScheme(input);
+    const sitemapUrl = withScheme(input);
     const base = { mode: 'sitemap', sitemapUrl, status: null, totalInSitemap: 0, checked: 0, truncated: false, entries: [], findings: [] };
     const root = await fetchOne(sitemapUrl, opts, true);
     base.status = root.status;
