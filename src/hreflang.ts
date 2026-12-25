@@ -13,6 +13,7 @@
  * here means the same thing there.
  */
 
+import { withScheme } from './address.js'
 import { XMLParser } from 'fast-xml-parser'
 
 export type Severity = 'error' | 'warning'
@@ -431,15 +432,10 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
   return out
 }
 
-function ensureScheme(input: string): string {
-  const s = input.trim()
-  return /^https?:\/\//i.test(s) ? s : `https://${s}`
-}
-
 /** Page mode: one URL's own tags, then each alternate fetched for its return tag. */
 export async function checkPage(input: string, options: Partial<Options> = {}): Promise<PageReport> {
   const opts = { ...DEFAULT_OPTIONS, ...options }
-  const url = ensureScheme(input)
+  const url = withScheme(input)
   const base: PageReport = {
     mode: 'page', url, finalUrl: url, status: null, tags: [], selfReferencing: false, hasXDefault: false,
     duplicates: [], reciprocity: [], totalAlternates: 0, checked: 0, truncated: false, canonical: null, noindex: false, findings: []
@@ -573,7 +569,7 @@ export function analyseSitemapEntries(entries: SitemapEntryRaw[]): { entries: Si
 /** Sitemap mode: every <url> entry's xhtml:link annotations, reciprocity by cross-reference (no per-page fetch). */
 export async function checkSitemap(input: string, options: Partial<Options> = {}): Promise<SitemapReport> {
   const opts = { ...DEFAULT_OPTIONS, ...options }
-  const sitemapUrl = ensureScheme(input)
+  const sitemapUrl = withScheme(input)
   const base: SitemapReport = { mode: 'sitemap', sitemapUrl, status: null, totalInSitemap: 0, checked: 0, truncated: false, entries: [], findings: [] }
   const root = await fetchOne(sitemapUrl, opts, true)
   base.status = root.status
