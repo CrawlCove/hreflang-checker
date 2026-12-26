@@ -62,6 +62,11 @@ describe('extractors (pure)', () => {
     expect(isNoindex(null, '<head><meta name="robots" content="index, follow"></head>')).toBe(false)
     expect(isNoindex(null, '<head><meta name="googlebot" content="noindex"></head>')).toBe(true)
     expect(isNoindex('noindex, nofollow', '')).toBe(true)
+    expect(isNoindex(null, '<head><meta name="robots" content="none"></head>')).toBe(true)
+    expect(isNoindex('otherbot: nofollow, googlebot: noindex', '')).toBe(true)
+    expect(isNoindex('otherbot: noindex, nofollow', '')).toBe(false)
+    expect(isNoindex('max-image-preview: none', '<head><meta name="robots" content="max-image-preview:none"></head>')).toBe(false)
+    expect(isNoindex(null, '<head><!-- <meta name="robots" content="noindex"> --></head>')).toBe(false)
   })
 })
 

@@ -39,7 +39,7 @@ https://crawlcove.github.io/seo-test-site/intl/en/
 npx github:CrawlCove/hreflang-checker https://www.example.com/en-gb/
 
 # global command, from the release tarball:
-npm install -g https://github.com/CrawlCove/hreflang-checker/archive/refs/tags/v1.1.3.tar.gz
+npm install -g https://github.com/CrawlCove/hreflang-checker/archive/refs/tags/v1.1.4.tar.gz
 hreflang-checker --version
 ```
 

@@ -268,7 +268,9 @@ function resolve(base: string, href: string): string | null {
 }
 
 /** Only the <head> counts (falling back to the whole document when there is none). */
-function headOf(html: string): string {
+function headOf(source: string): string {
+  // A tag somebody commented out is not on the page.
+  const html = source.replace(/<!--[\s\S]*?-->/g, '')
   const m = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(html)
   return m ? m[1] : html
 }
@@ -323,13 +325,29 @@ export function extractCanonical(baseUrl: string, html: string): string | null {
   return null
 }
 
-/** True when either the X-Robots-Tag header or a robots/googlebot meta says noindex. */
+/** `none` is Google's short form of `noindex, nofollow`; "max-image-preview: none" is about pictures. */
+function saysNoindex(directives: string): boolean {
+  return /(^|[\s,])(noindex|none)(?=[\s,]|$)/i.test(directives.replace(/max-[a-z-]+\s*:\s*[^\s,]+/gi, ''))
+}
+
+/** A header rule can name a crawler ("otherbot: noindex, nofollow"), and the name holds until the next one. */
+function headerSaysNoindex(header: string): boolean {
+  let forGoogle = true
+  for (const part of header.split(',')) {
+    const named = /^\s*(?!max-|unavailable_after)([\w-]+)\s*:\s*(.*)$/is.exec(part)
+    if (named) forGoogle = /^googlebot$/i.test(named[1])
+    if (forGoogle && saysNoindex(named ? named[2] : part)) return true
+  }
+  return false
+}
+
+/** True when the X-Robots-Tag header or a robots/googlebot meta tag keeps the page out of Google. */
 export function isNoindex(xRobotsTag: string | null | undefined, html: string): boolean {
-  if (xRobotsTag && /\bnoindex\b/i.test(xRobotsTag)) return true
+  if (xRobotsTag && headerSaysNoindex(xRobotsTag)) return true
   for (const tag of headOf(html).match(/<meta\b[^>]*>/gi) ?? []) {
     const name = (attr(tag, 'name') ?? '').toLowerCase()
     if (name !== 'robots' && name !== 'googlebot') continue
-    if (/\bnoindex\b/i.test(attr(tag, 'content') ?? '')) return true
+    if (saysNoindex(attr(tag, 'content') ?? '')) return true
   }
   return false
 }
