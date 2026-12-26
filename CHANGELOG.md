@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.6 (2026-12-26)
+
+- `&#038;` and other numeric entities in an address are read, in a page and in a sitemap.
+  WordPress writes every `&` in a link that way, so the checker asked for the wrong address.
+
 ## 1.1.5 (2026-12-26)
 
 - `data-href` in front of `href` on a link tag is no longer read as the address, for hreflang

@@ -264,3 +264,17 @@ describe('data attributes that end in a name we read', () => {
     expect(extractHreflangTags('https://a.test/', html)).toMatchObject([{ hreflang: 'en', href: 'https://a.test/en' }])
   })
 })
+
+describe('numeric entities', () => {
+  it('are read in a link tag, once', () => {
+    const html = '<head><link rel="alternate" hreflang="fr" href="https://a.test/?lang=fr&#038;p=2&#x26;q=3&amp;r=%26amp;"><link rel="canonical" href="https://a.test/?a=1&#038;b=2"></head>'
+    expect(extractHreflangTags('https://a.test/', html)[0].href).toBe('https://a.test/?lang=fr&p=2&q=3&r=%26amp;')
+    expect(extractCanonical('https://a.test/', html)).toBe('https://a.test/?a=1&b=2')
+  })
+  it('are read in a sitemap', () => {
+    const xml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"><url><loc>https://a.test/?a=1&#038;b=2</loc><xhtml:link rel="alternate" hreflang="fr" href="https://a.test/?a=1&#038;l=fr"/></url></urlset>'
+    const entry = parseSitemapEntries(xml).entries[0]
+    expect(JSON.stringify(entry)).toContain('?a=1&b=2')
+    expect(JSON.stringify(entry)).toContain('?a=1&l=fr')
+  })
+})
