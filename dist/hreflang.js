@@ -154,13 +154,15 @@ export function withoutTracking(url) {
         return url;
     return base + (kept.length > 0 ? '?' + kept.join('&') : '') + (hash ?? '');
 }
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+/** The five XML entities and every numeric one: WordPress writes & in a link as &#038;. */
 function decodeEntities(s) {
-    return s
-        .replace(/&amp;/gi, '&')
-        .replace(/&lt;/gi, '<')
-        .replace(/&gt;/gi, '>')
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;|&apos;/gi, "'");
+    return s.replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos));/gi, (whole, hex, dec, name) => {
+        if (name)
+            return NAMED[name.toLowerCase()];
+        const code = hex ? parseInt(hex, 16) : Number(dec);
+        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    });
 }
 function attr(tag, name) {
     // Not data-href for href.
@@ -458,6 +460,7 @@ const xml = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
     removeNSPrefix: true,
+    htmlEntities: true, // numeric ones too
     isArray: (name) => name === 'url' || name === 'sitemap' || name === 'link'
 });
 /** The `<url>` entries of one parsed sitemap body with their xhtml:link tags. Pure. */
