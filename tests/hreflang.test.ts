@@ -11,7 +11,8 @@ import {
   extractHreflangTags,
   isNoindex,
   parseSitemapEntries,
-  validateCode
+  validateCode,
+  withoutTracking
 } from '../src/hreflang.js'
 import { FixtureServer } from './fixtureServer.js'
 
@@ -109,6 +110,15 @@ describe('sitemap mode (pure)', () => {
   })
 })
 
+describe('withoutTracking (pure)', () => {
+  it('removes only tracking parameters', () => {
+    expect(withoutTracking('https://a.test/p?utm_source=x&gclid=1#s')).toBe('https://a.test/p#s')
+    expect(withoutTracking('https://a.test/p?b=%20c&fbclid=1&q=a+b')).toBe('https://a.test/p?b=%20c&q=a+b')
+    expect(withoutTracking('https://a.test/p?lang=fr')).toBe('https://a.test/p?lang=fr')
+    expect(withoutTracking('https://a.test/p')).toBe('https://a.test/p')
+  })
+})
+
 describe('over HTTP', () => {
   let server: FixtureServer
   afterEach(async () => server.close())
@@ -164,6 +174,20 @@ describe('over HTTP', () => {
     expect(r.finalUrl).toBe(`${base}/en/`)
     expect(r.tags.map((t) => [t.hreflang, t.source])).toEqual([['en', 'html'], ['x-default', 'header']])
     expect(codes(r)).toEqual(['page-redirects'])
+  })
+
+  it('compares a tracked link at its clean address, and says so', async () => {
+    server = new FixtureServer({})
+    const base = await server.listen()
+    const head = `<link rel="canonical" href="${base}/CANON"><link rel="alternate" hreflang="en" href="${base}/?page=2"><link rel="alternate" hreflang="fr" href="${base}/fr"><link rel="alternate" hreflang="x-default" href="${base}/?page=2">`
+    server.set({
+      '/?page=2&utm_source=news&srsltid=Af1': { body: `<html><head>${head.replace('CANON', '?page=2')}</head></html>` },
+      '/fr': { body: `<html><head>${head.replace('CANON', 'fr')}</head></html>` }
+    })
+    const r = await checkPage(`${base}/?page=2&utm_source=news&srsltid=Af1`, opts)
+    expect(codes(r)).toEqual(['tracking-parameters'])
+    expect(r).toMatchObject({ selfReferencing: true, canonical: null })
+    expect(r.reciprocity.map((x) => x.status)).toEqual(['ok'])
   })
 
   it('reports no-hreflang and fetch-error honestly', async () => {

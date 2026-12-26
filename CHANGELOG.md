@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 (2026-12-26)
+
+- A page address with tracking parameters (`utm_…`, `gclid`, `srsltid` and similar) is
+  compared at its clean address. Every alternate used to be reported as not linking back,
+  with a canonical conflict, because no tag names the tracked address. The report says so
+  with a new `tracking-parameters` warning.
+
 ## 1.1.2 (2026-12-25)
 
 - `localhost:3000` and private addresses without a scheme are tried over http.

@@ -39,7 +39,7 @@ https://crawlcove.github.io/seo-test-site/intl/en/
 npx github:CrawlCove/hreflang-checker https://www.example.com/en-gb/
 
 # global command, from the release tarball:
-npm install -g https://github.com/CrawlCove/hreflang-checker/archive/refs/tags/v1.1.2.tar.gz
+npm install -g https://github.com/CrawlCove/hreflang-checker/archive/refs/tags/v1.1.3.tar.gz
 hreflang-checker --version
 ```
 
@@ -101,6 +101,7 @@ Exit codes: `0` clean (or only warnings with the default `--fail-on error`), `1`
 | `noindex` | error | A noindexed page is never served from search, so its hreflang is ignored. | Remove the noindex, or remove the page from the cluster. |
 | `canonical-conflict` | error | Google reads hreflang from the canonical URL; tags on a non-canonical page are disregarded. | Make each localised page self-canonical. |
 | `page-redirects` | warning | The URL you gave redirects; tags were read from the destination. | Use and link the final URL. |
+| `tracking-parameters` | warning | The URL you gave carries `utm_…`, `gclid`, `srsltid` or a similar tag. No hreflang tag names those, so the check compares with the clean address. | Give the clean URL. |
 | `alternates-truncated` / `entries-truncated` / `index-truncated` | warning | The check stopped at its cap. | Raise `--max-alternates` / `--max-urls`. |
 | `not-in-sitemap` | warning | Sitemap mode only: an alternate is not itself a `<url>` entry here, so its return tag cannot be confirmed from the sitemap. | Add the entry, or check that page directly in page mode. |
 | `child-unreachable` | warning | A child of the sitemap index could not be read. | Fix the child sitemap URL. |
