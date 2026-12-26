@@ -110,6 +110,15 @@ describe('sitemap mode (pure)', () => {
   })
 })
 
+describe('withoutTracking (pure)', () => {
+  it('removes only tracking parameters', () => {
+    expect(withoutTracking('https://a.test/p?utm_source=x&gclid=1#s')).toBe('https://a.test/p#s')
+    expect(withoutTracking('https://a.test/p?b=%20c&fbclid=1&q=a+b')).toBe('https://a.test/p?b=%20c&q=a+b')
+    expect(withoutTracking('https://a.test/p?lang=fr')).toBe('https://a.test/p?lang=fr')
+    expect(withoutTracking('https://a.test/p')).toBe('https://a.test/p')
+  })
+})
+
 describe('over HTTP', () => {
   let server: FixtureServer
   afterEach(async () => server.close())
@@ -179,13 +188,6 @@ describe('over HTTP', () => {
     expect(codes(r)).toEqual(['tracking-parameters'])
     expect(r).toMatchObject({ selfReferencing: true, canonical: null })
     expect(r.reciprocity.map((x) => x.status)).toEqual(['ok'])
-  })
-
-  it('removes only tracking parameters', () => {
-    expect(withoutTracking('https://a.test/p?utm_source=x&gclid=1#s')).toBe('https://a.test/p#s')
-    expect(withoutTracking('https://a.test/p?b=%20c&fbclid=1&q=a+b')).toBe('https://a.test/p?b=%20c&q=a+b')
-    expect(withoutTracking('https://a.test/p?lang=fr')).toBe('https://a.test/p?lang=fr')
-    expect(withoutTracking('https://a.test/p')).toBe('https://a.test/p')
   })
 
   it('reports no-hreflang and fetch-error honestly', async () => {
