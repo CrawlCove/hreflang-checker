@@ -225,6 +225,19 @@ export function normalizeUrl(value: string): string {
   }
 }
 
+/** Query keys that only track a visit: campaign tags and the click ids of Google, Meta, Microsoft and Mailchimp. */
+const TRACKING_KEY = /^(utm_\w+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|srsltid|yclid|igshid|mc_cid|mc_eid|_ga|_gl)$/i
+
+/** The address without its tracking parameters. The rest of the query is kept byte for byte. */
+export function withoutTracking(url: string): string {
+  const [, base, query, hash] = /^([^?#]*)(?:\?([^#]*))?(#.*)?$/s.exec(url) ?? [url, url]
+  if (query === undefined) return url
+  const pairs = query.split('&')
+  const kept = pairs.filter((pair) => !TRACKING_KEY.test(pair.split('=', 1)[0]))
+  if (kept.length === pairs.length) return url
+  return base + (kept.length > 0 ? '?' + kept.join('&') : '') + (hash ?? '')
+}
+
 function decodeEntities(s: string): string {
   return s
     .replace(/&amp;/gi, '&')
@@ -448,13 +461,15 @@ export async function checkPage(input: string, options: Partial<Options> = {}): 
     base.findings.push({ code: 'fetch-error', severity: 'error', url, message: `Could not read the page: ${base.fetchError}.` })
     return base
   }
-  const pageUrl = page.finalUrl
+  // No hreflang tag ever names ?utm_source=…, so a link copied from an email is judged at its clean address.
+  const pageUrl = withoutTracking(page.finalUrl)
   const tags = dedupeTags([...extractHreflangTags(pageUrl, page.body), ...extractHreflangFromLinkHeader(page.linkHeader, pageUrl)])
   const canonical = extractCanonical(pageUrl, page.body)
   const canonicalConflict = canonical !== null && normalizeUrl(canonical) !== normalizeUrl(pageUrl)
   base.canonical = canonicalConflict ? canonical : null
   base.noindex = isNoindex(page.xRobotsTag, page.body)
-  if (page.redirected) base.findings.push({ code: 'page-redirects', severity: 'warning', url, message: `${url} redirects to ${pageUrl}; the tags below were read from the final URL, and alternates should point there.` })
+  if (page.redirected) base.findings.push({ code: 'page-redirects', severity: 'warning', url, message: `${url} redirects to ${page.finalUrl}; the tags below were read from the final URL, and alternates should point there.` })
+  if (pageUrl !== page.finalUrl) base.findings.push({ code: 'tracking-parameters', severity: 'warning', url, message: `The address carries tracking parameters; the tags were compared with ${pageUrl}.` })
   if (tags.length === 0) {
     base.findings.push({ code: 'no-hreflang', severity: 'warning', url, message: 'No hreflang tags found in the <head> or the HTTP Link header.' })
     if (base.noindex) base.findings.push({ code: 'noindex', severity: 'warning', url, message: 'This page carries a noindex directive.' })

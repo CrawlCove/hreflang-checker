@@ -104,6 +104,8 @@ export declare function validateCode(code: string): {
 };
 /** Fragment stripped, scheme+host lower-cased, default port dropped; unparseable input returned as-is. */
 export declare function normalizeUrl(value: string): string;
+/** The address without its tracking parameters. The rest of the query is kept byte for byte. */
+export declare function withoutTracking(url: string): string;
 /** `<link rel="alternate" hreflang="…" href="…">` tags from the document head. */
 export declare function extractHreflangTags(baseUrl: string, html: string): HreflangTag[];
 /** `Link: <url>; rel="alternate"; hreflang="en", <url2>; …` from the response header. */
