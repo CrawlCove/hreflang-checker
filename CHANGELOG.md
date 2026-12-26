@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.4 (2026-12-26)
+
+- `none`, Google's short form of `noindex, nofollow`, counts as noindex. An
+  `X-Robots-Tag` rule for another crawler (`otherbot: noindex`) no longer does.
+- Tags inside an HTML comment are not read.
+
 ## 1.1.3 (2026-12-26)
 
 - A page address with tracking parameters (`utm_…`, `gclid`, `srsltid` and similar) is

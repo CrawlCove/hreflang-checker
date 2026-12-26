@@ -112,7 +112,7 @@ export declare function extractHreflangTags(baseUrl: string, html: string): Href
 export declare function extractHreflangFromLinkHeader(header: string | null | undefined, baseUrl: string): HreflangTag[];
 /** The page's `<link rel="canonical">`, resolved; null when absent or unparseable. */
 export declare function extractCanonical(baseUrl: string, html: string): string | null;
-/** True when either the X-Robots-Tag header or a robots/googlebot meta says noindex. */
+/** True when the X-Robots-Tag header or a robots/googlebot meta tag keeps the page out of Google. */
 export declare function isNoindex(xRobotsTag: string | null | undefined, html: string): boolean;
 /** Self-reference, x-default and conflicting-code analysis of one page's tag set. Pure. */
 export declare function analyseCluster(pageUrl: string, tags: HreflangTag[]): ClusterAnalysis;
