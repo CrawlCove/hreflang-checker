@@ -255,3 +255,12 @@ describe('a host that closes the connection after a large response', () => {
     }
   })
 })
+
+describe('data attributes that end in a name we read', () => {
+  it('takes href, not data-href', () => {
+    const html = `<head><link rel="canonical" data-href="https://a.test/no" href="https://a.test/yes">
+      <link data-rel="x" rel="alternate" data-hreflang="fr" hreflang="en" data-href="https://a.test/no" href="https://a.test/en"></head>`
+    expect(extractCanonical('https://a.test/', html)).toBe('https://a.test/yes')
+    expect(extractHreflangTags('https://a.test/', html)).toMatchObject([{ hreflang: 'en', href: 'https://a.test/en' }])
+  })
+})

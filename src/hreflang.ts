@@ -248,7 +248,8 @@ function decodeEntities(s: string): string {
 }
 
 function attr(tag: string, name: string): string | null {
-  const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i').exec(tag)
+  // Not data-href for href.
+  const m = new RegExp(`[\\s"'/]${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i').exec(tag)
   if (m === null) return null
   return decodeEntities((m[1] ?? m[2] ?? m[3] ?? '').trim())
 }

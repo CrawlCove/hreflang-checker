@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.5 (2026-12-26)
+
+- `data-href` in front of `href` on a link tag is no longer read as the address, for hreflang
+  tags and for the canonical. The same goes for `data-rel`, `data-hreflang` and `data-content`.
+
 ## 1.1.4 (2026-12-26)
 
 - `none`, Google's short form of `noindex, nofollow`, counts as noindex. An
