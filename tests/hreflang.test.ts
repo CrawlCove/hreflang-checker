@@ -195,6 +195,17 @@ describe('over HTTP', () => {
     expect(r.reciprocity.map((x) => x.status)).toEqual(['ok'])
   })
 
+  it('counts a return link to the page\'s canonical, unless the set names this address too', async () => {
+    server = new FixtureServer({})
+    const base = await server.listen()
+    const page = (canonical: string, en: string) => ({ body: `<html><head><link rel="canonical" href="${base}${canonical}"><link rel="alternate" hreflang="en-GB" href="${base}${en}"><link rel="alternate" hreflang="de" href="${base}/de"></head></html>` })
+    server.set({ '/en-GB': page('/en-gb', '/en-gb'), '/de': page('/de', '/en-gb'), '/en': page('/de', '/en') })
+    const r = await checkPage(`${base}/en-GB`, opts)
+    expect(r).toMatchObject({ selfReferencing: true, canonical: `${base}/en-gb` })
+    expect(r.reciprocity.map((x) => x.status)).toEqual(['ok'])
+    expect((await checkPage(`${base}/en`, opts)).reciprocity.map((x) => x.status)).toEqual(['missing'])
+  })
+
   it('reports no-hreflang and fetch-error honestly', async () => {
     server = new FixtureServer({ '/': { body: '<html><head><title>x</title></head></html>' } })
     const base = await server.listen()
