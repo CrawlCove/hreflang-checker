@@ -421,9 +421,13 @@ export async function checkPage(input, options = {}) {
             base.findings.push({ code: 'noindex', severity: 'warning', url, message: 'This page carries a noindex directive.' });
         return base;
     }
-    const a = analyseCluster(pageUrl, tags);
+    // flyingtiger.com/en-GB names itself by its canonical, /en-gb, and so does every version's return link. Not when the
+    // set names this address as well: then the canonical is another version, and the conflict is real.
+    const names = (u) => tags.some((t) => normalizeUrl(t.href) === normalizeUrl(u));
+    const namedAs = canonicalConflict && !names(pageUrl) && names(canonical) ? canonical : pageUrl;
+    const a = analyseCluster(namedAs, tags);
     Object.assign(base, { tags: a.tags, selfReferencing: a.selfReferencing, hasXDefault: a.hasXDefault, duplicates: a.duplicates });
-    const self = normalizeUrl(pageUrl);
+    const self = normalizeUrl(namedAs);
     const seen = new Set([self]);
     const alternates = [];
     for (const t of tags) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A return link that names the page's canonical counts. `flyingtiger.com/en-GB` calls itself
+  `/en-gb`, and all 20 of its other versions were reported as not linking back.
+
 ## 1.1.6 (2026-12-26)
 
 - `&#038;` and other numeric entities in an address are read, in a page and in a sitemap.
