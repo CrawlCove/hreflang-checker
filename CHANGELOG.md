@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.7 (2026-12-28)
 
+- No language is asked for. Node adds `accept-language: *` to every request, and some sites cannot read it:
+  rhs.org.uk answers that with 404 on every page.
 - A return link that names the page's canonical counts. `flyingtiger.com/en-GB` calls itself
   `/en-gb`, and all 20 of its other versions were reported as not linking back.
 

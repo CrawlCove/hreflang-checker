@@ -14,6 +14,12 @@
  */
 import { withScheme } from './address.js';
 import { XMLParser } from 'fast-xml-parser';
+/**
+ * Node's fetch sends `accept-language: *` when nothing is set, and some sites
+ * cannot read it: rhs.org.uk answered 404 on every page, mozilla.org a redirect.
+ * Search engines send no such header. fetch cannot leave it out, but it can be empty.
+ */
+const NO_LANGUAGE = '';
 export const DEFAULT_OPTIONS = {
     timeoutMs: 10_000,
     userAgent: 'crawlcove-hreflang-checker/1.0 (+https://crawlcove.com/tools/hreflang-checker)',
@@ -346,7 +352,7 @@ async function fetchOne(url, opts, followRedirects) {
         try {
             res = await opts.fetch(current, {
                 redirect: 'manual',
-                headers: { 'user-agent': opts.userAgent, accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' },
+                headers: { 'user-agent': opts.userAgent, 'accept-language': NO_LANGUAGE, accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' },
                 signal: AbortSignal.timeout(opts.timeoutMs)
             });
         }
